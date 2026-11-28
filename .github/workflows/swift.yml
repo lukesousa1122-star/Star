@@ -1,22 +1,30 @@
-# This workflow will build a Swift project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-swift
-
-name: Swift
-
+name: Build Spookyfi IPA
 on:
+  workflow_dispatch:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
+    branches: [ main, master ]
 jobs:
-  build:
-
+  build-ipa:
     runs-on: macos-latest
-
     steps:
-    - uses: actions/checkout@v4
-    - name: Build
-      run: swift build -v
-    - name: Run tests
-      run: swift test -v
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate --spec project.yml
+      - run: |
+          xcodebuild \
+            -project Spookyfi.xcodeproj \
+            -scheme Spookyfi \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath build/Spookyfi.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+      - run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/Spookyfi.xcarchive/Products/Applications/Spookyfi.app build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../../Spookyfi.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spookyfi-IPA
+          path: Spookyfi.ipa
