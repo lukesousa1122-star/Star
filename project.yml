@@ -1,0 +1,22 @@
+name: Spookyfi
+options:
+  bundleIdPrefix: com.matr1x
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Spookyfi:
+    type: application
+    platform: iOS
+    sources:
+      - path: Spookyfi
+        excludes:
+          - "**/*.plist"
+    resources:
+      - path: Spookyfi/SpookyfiGhost.jpg
+    info:
+      path: Spookyfi/Info.plist
+      properties:
+        CFBundleDisplayName: Spookyfi
+        UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: Spookyfi uses your location to display your current GPS position on the world map.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Spookyfi uses your location to track map movement and coordinates.
